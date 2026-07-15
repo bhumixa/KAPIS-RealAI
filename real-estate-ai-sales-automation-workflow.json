@@ -1,0 +1,503 @@
+{
+  "name": "Real Estate AI Sales Automation",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "real-estate-lead-intake",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "webhook-receive-lead",
+      "name": "Receive Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [260, 340],
+      "notes": "Entry point for website/CRM lead submissions. Response is deferred to Return Success / Return Error.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "lead-name", "name": "name", "value": "={{$json.name || ''}}", "type": "string" },
+            { "id": "lead-phone", "name": "phone", "value": "={{$json.phone || $json.mobile || ''}}", "type": "string" },
+            { "id": "lead-email", "name": "email", "value": "={{$json.email || ''}}", "type": "string" },
+            { "id": "lead-budget", "name": "budget", "value": "={{$json.budget || ''}}", "type": "string" },
+            { "id": "lead-property-type", "name": "propertyType", "value": "={{$json.propertyType || $json.property || ''}}", "type": "string" },
+            { "id": "lead-location", "name": "location", "value": "={{$json.location || ''}}", "type": "string" },
+            { "id": "lead-purpose", "name": "purpose", "value": "={{$json.purpose || ''}}", "type": "string" },
+            { "id": "lead-timeline", "name": "timeline", "value": "={{$json.timeline || ''}}", "type": "string" },
+            { "id": "lead-loan", "name": "loanRequired", "value": "={{$json.loanRequired || $json.loan || ''}}", "type": "string" },
+            { "id": "lead-requirements", "name": "requirements", "value": "={{$json.requirements || $json.additionalRequirements || $json.notes || ''}}", "type": "string" },
+            { "id": "lead-source", "name": "leadSource", "value": "={{$json.leadSource || 'Website'}}", "type": "string" }
+          ]
+        }
+      },
+      "id": "set-normalize-lead",
+      "name": "Normalize Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 340],
+      "notes": "Maps the many possible incoming field names onto one consistent lead shape.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const sanitize = (value) => typeof value === 'string' ? value.trim().replace(/\\s+/g, ' ').replace(/[<>]/g, '') : '';\nlet phone = sanitize($json.phone).replace(/\\D/g, '').replace(/^0+/, '');\nif (phone.length === 10) phone = `91${phone}`;\nconst lead = {\n  name: sanitize($json.name),\n  phone,\n  email: sanitize($json.email).toLowerCase(),\n  budget: sanitize($json.budget),\n  propertyType: sanitize($json.propertyType),\n  location: sanitize($json.location),\n  purpose: sanitize($json.purpose),\n  timeline: sanitize($json.timeline),\n  loanRequired: sanitize($json.loanRequired),\n  requirements: sanitize($json.requirements),\n  leadSource: sanitize($json.leadSource || 'Website')\n};\nconst errors = [];\nif (!lead.name) errors.push('Missing Full Name');\nif (!/^[1-9]\\d{10,14}$/.test(lead.phone)) errors.push('Invalid Phone');\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(lead.email)) errors.push('Invalid Email');\nif (!lead.budget) errors.push('Missing Budget');\nif (!lead.propertyType) errors.push('Missing Property Type');\nif (!lead.location) errors.push('Missing Location');\nif (!lead.purpose) errors.push('Missing Purpose');\nif (!lead.timeline) errors.push('Missing Timeline');\nif (!lead.loanRequired) errors.push('Missing Loan Preference');\nif (errors.length) {\n  throw new Error(errors.join('; '));\n}\nreturn [{ json: lead }];"
+      },
+      "id": "code-validate-lead",
+      "name": "Validate Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [780, 340],
+      "onError": "continueErrorOutput",
+      "notes": "Sanitizes input and enforces required fields/formats. Throws on invalid data; the error output routes to Return Error instead of failing the execution.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const now = new Date();\nreturn [{\n  json: {\n    ...$json,\n    leadId: `VAPI-${String(now.getTime()).slice(-4)}`,\n    date: now.toISOString().split('T')[0],\n    time: now.toTimeString().split(' ')[0],\n    status: 'New Lead',\n    submittedAt: now.toISOString(),\n    createdAt: now.toISOString()\n  }\n}];"
+      },
+      "id": "code-generate-lead-id",
+      "name": "Generate Lead ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1040, 340],
+      "notes": "Generates the lead ID and submission timestamps once the lead has passed validation.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "YOUR_SPREADSHEET_ID",
+        "sheetName": "YOUR_SHEET_NAME",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead ID": "={{$json.leadId}}",
+            "Date": "={{$json.date}}",
+            "Time": "={{$json.time}}",
+            "Name": "={{$json.name}}",
+            "Phone": "={{$json.phone}}",
+            "Email": "={{$json.email}}",
+            "Budget": "={{$json.budget}}",
+            "Property Type": "={{$json.propertyType}}",
+            "Location": "={{$json.location}}",
+            "Purpose": "={{$json.purpose}}",
+            "Timeline": "={{$json.timeline}}",
+            "Loan": "={{$json.loanRequired}}",
+            "Requirements": "={{$json.requirements}}",
+            "Status": "={{$json.status}}",
+            "Lead Source": "={{$json.leadSource}}",
+            "Created At": "={{$json.createdAt}}"
+          }
+        },
+        "options": {}
+      },
+      "id": "google-sheets-save-lead",
+      "name": "Save Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.2,
+      "position": [1300, 340],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "YOUR_GOOGLE_OAUTH_CREDENTIAL_ID", "name": "Google Sheets OAuth2" }
+      },
+      "notes": "System of record for the lead. If this fails the workflow stops and returns an error — never silently drop a lead.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "customer-whatsapp-payload",
+              "name": "customerWhatsAppPayload",
+              "value": "={{ { messaging_product: 'whatsapp', to: $json.phone, type: 'template', template: { name: 'lead_confirmation', language: { code: 'en_US' }, components: [{ type: 'body', parameters: [{ type: 'text', text: $json.name }, { type: 'text', text: $json.leadId }] }] } } }}",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "id": "set-prepare-customer-whatsapp",
+      "name": "Prepare Customer Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1560, 140],
+      "notes": "Builds the Meta Cloud API template payload for the customer confirmation message.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v23.0/YOUR_PHONE_NUMBER_ID/messages",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_META_ACCESS_TOKEN" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.customerWhatsAppPayload }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "http-request-customer-whatsapp",
+      "name": "Send Customer WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1820, 140],
+      "onError": "continueErrorOutput",
+      "notes": "Meta Cloud API template send. Never blocks the lead record — failures are logged and the workflow still returns success.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "leadid",
+              "name": "leadId",
+              "value": "={{$('Generate Lead ID').item.json.leadId}}",
+              "type": "string"
+            },
+            { "id": "channel", "name": "notificationChannel", "value": "Customer WhatsApp", "type": "string" },
+            { "id": "status", "name": "status", "value": "Notification Failed", "type": "string" },
+            {
+              "id": "err",
+              "name": "errorMessage",
+              "value": "={{$json.error && $json.error.message ? $json.error.message : ($json.error || $json.message || 'Unknown error')}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-log-customer-whatsapp-error",
+      "name": "Log Customer WhatsApp Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1820, 20],
+      "notes": "Captures the failure without stopping the workflow, then rejoins the merge so the lead is still returned as saved.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sales-whatsapp-payload",
+              "name": "salesWhatsAppPayload",
+              "value": "={{ { messaging_product: 'whatsapp', to: 'YOUR_SALES_PHONE_NUMBER', type: 'template', template: { name: 'new_lead_notification', language: { code: 'en_US' }, components: [{ type: 'body', parameters: [{ type: 'text', text: $json.leadId }, { type: 'text', text: $json.name }, { type: 'text', text: $json.phone }, { type: 'text', text: $json.budget }, { type: 'text', text: $json.propertyType }, { type: 'text', text: $json.location }, { type: 'text', text: $json.timeline }] }] } } }}",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "id": "set-prepare-sales-whatsapp",
+      "name": "Prepare Sales Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1560, 340],
+      "notes": "Builds the Meta Cloud API template payload for the internal sales-team alert.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v23.0/YOUR_PHONE_NUMBER_ID/messages",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_META_ACCESS_TOKEN" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.salesWhatsAppPayload }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "http-request-sales-whatsapp",
+      "name": "Send Sales WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1820, 340],
+      "onError": "continueErrorOutput",
+      "notes": "Meta Cloud API template send to the sales team. Failures are logged, not fatal.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "leadid",
+              "name": "leadId",
+              "value": "={{$('Generate Lead ID').item.json.leadId}}",
+              "type": "string"
+            },
+            { "id": "channel", "name": "notificationChannel", "value": "Sales WhatsApp", "type": "string" },
+            { "id": "status", "name": "status", "value": "Notification Failed", "type": "string" },
+            {
+              "id": "err",
+              "name": "errorMessage",
+              "value": "={{$json.error && $json.error.message ? $json.error.message : ($json.error || $json.message || 'Unknown error')}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-log-sales-whatsapp-error",
+      "name": "Log Sales WhatsApp Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1820, 460],
+      "notes": "Captures the failure without stopping the workflow, then rejoins the merge so the lead is still returned as saved.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "customer-email-subject", "name": "emailSubject", "value": "Thank you for contacting Vapi Property Advisory", "type": "string" },
+            {
+              "id": "customer-email-html",
+              "name": "emailHtml",
+              "value": "={{ '<!DOCTYPE html><html><body style=\"font-family: Arial, sans-serif; background:#f7f3e8; color:#1c1915; padding:24px;\"><div style=\"max-width:640px; margin:0 auto; background:#ffffff; border:1px solid #e4d8b3; border-radius:12px; overflow:hidden;\"><div style=\"background:#17130c; color:#f4efe6; padding:24px 28px;\"><h2 style=\"margin:0; font-size:24px;\">Thank you for contacting Vapi Property Advisory</h2></div><div style=\"padding:28px;\"><p>Hello ' + ($json.name || 'there') + ',</p><p>Thank you for contacting Vapi Property Advisory. Your lead reference is <strong>' + $json.leadId + '</strong>.</p><p>Our consultant will reach out shortly to help with your property requirement.</p><ul><li><a href=\"YOUR_COMPANY_PROFILE_URL\">Company Profile</a></li><li><a href=\"YOUR_PROJECT_BROCHURE_URL\">Project Brochure</a></li><li><a href=\"YOUR_PRICE_LIST_URL\">Price List</a></li><li><a href=\"YOUR_GOOGLE_MAPS_LINK\">Office Location</a></li></ul><p><a href=\"YOUR_BOOK_SITE_VISIT_URL\" style=\"display:inline-block; background:#c9a24b; color:#17130c; text-decoration:none; padding:12px 18px; border-radius:8px;\">Book Site Visit</a></p><p>Contact: YOUR_CONTACT_NUMBER</p><p>Best regards,<br/>Vapi Property Advisory</p></div></div></body></html>' }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-prepare-customer-email",
+      "name": "Prepare Customer Email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1560, 560],
+      "notes": "Builds the professional HTML email body for the customer confirmation message.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{$json.email}}",
+        "subject": "={{$json.emailSubject}}",
+        "message": "={{$json.emailHtml}}",
+        "options": { "html": true }
+      },
+      "id": "gmail-send-email",
+      "name": "Send Customer Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1820, 560],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "gmailOAuth2": { "id": "YOUR_GMAIL_OAUTH_CREDENTIAL_ID", "name": "Gmail OAuth2" }
+      },
+      "notes": "Customer confirmation email. Failures are logged, not fatal — the lead is already saved by this point.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "leadid",
+              "name": "leadId",
+              "value": "={{$('Generate Lead ID').item.json.leadId}}",
+              "type": "string"
+            },
+            { "id": "channel", "name": "notificationChannel", "value": "Customer Email", "type": "string" },
+            { "id": "status", "name": "status", "value": "Notification Failed", "type": "string" },
+            {
+              "id": "err",
+              "name": "errorMessage",
+              "value": "={{$json.error && $json.error.message ? $json.error.message : ($json.error || $json.message || 'Unknown error')}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-log-customer-email-error",
+      "name": "Log Customer Email Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1820, 680],
+      "notes": "Captures the failure without stopping the workflow, then rejoins the merge so the lead is still returned as saved.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "merge-notify-channels",
+      "name": "Merge Notifications",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [2080, 340],
+      "notes": "Rejoins the three parallel notification branches (success or logged-error) before responding to the webhook.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: true, leadId: $json.leadId || 'VAPI-1001', message: 'Lead received successfully.' } }}"
+      },
+      "id": "respond-to-webhook-success",
+      "name": "Return Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [2340, 340],
+      "notes": "Final response to the website — sent once the lead is saved, regardless of individual notification outcomes.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "status", "name": "status", "value": "Validation Failed", "type": "string" },
+            {
+              "id": "err",
+              "name": "errorMessage",
+              "value": "={{$json.error && $json.error.message ? $json.error.message : ($json.error || $json.message || 'Unknown error')}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-format-validation-error",
+      "name": "Format Validation Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [780, 560],
+      "notes": "Formats the validation failure reason for the webhook error response.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "leadid",
+              "name": "leadId",
+              "value": "={{$('Generate Lead ID').item.json.leadId}}",
+              "type": "string"
+            },
+            { "id": "status", "name": "status", "value": "Save Failed", "type": "string" },
+            {
+              "id": "err",
+              "name": "errorMessage",
+              "value": "={{$json.error && $json.error.message ? $json.error.message : ($json.error || $json.message || 'Unknown error')}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-log-save-error",
+      "name": "Log Save Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1300, 560],
+      "notes": "Formats the Google Sheets failure reason. This path is fatal — the lead could not be persisted, so the caller must be told.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: false, leadId: $json.leadId || null, message: 'Lead could not be processed.', error: $json.errorMessage || 'Unknown error' } }}"
+      },
+      "id": "respond-to-webhook-error",
+      "name": "Return Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1560, 800],
+      "notes": "Returned when validation fails or the lead could not be saved to Google Sheets.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Receive Lead": {
+      "main": [[{ "node": "Normalize Lead", "type": "main", "index": 0 }]]
+    },
+    "Normalize Lead": {
+      "main": [[{ "node": "Validate Lead", "type": "main", "index": 0 }]]
+    },
+    "Validate Lead": {
+      "main": [
+        [{ "node": "Generate Lead ID", "type": "main", "index": 0 }],
+        [{ "node": "Format Validation Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Generate Lead ID": {
+      "main": [[{ "node": "Save Lead", "type": "main", "index": 0 }]]
+    },
+    "Save Lead": {
+      "main": [
+        [
+          { "node": "Prepare Customer Payload", "type": "main", "index": 0 },
+          { "node": "Prepare Sales Payload", "type": "main", "index": 0 },
+          { "node": "Prepare Customer Email", "type": "main", "index": 0 }
+        ],
+        [{ "node": "Log Save Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prepare Customer Payload": {
+      "main": [[{ "node": "Send Customer WhatsApp", "type": "main", "index": 0 }]]
+    },
+    "Send Customer WhatsApp": {
+      "main": [
+        [{ "node": "Merge Notifications", "type": "main", "index": 0 }],
+        [{ "node": "Log Customer WhatsApp Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Log Customer WhatsApp Error": {
+      "main": [[{ "node": "Merge Notifications", "type": "main", "index": 0 }]]
+    },
+    "Prepare Sales Payload": {
+      "main": [[{ "node": "Send Sales WhatsApp", "type": "main", "index": 0 }]]
+    },
+    "Send Sales WhatsApp": {
+      "main": [
+        [{ "node": "Merge Notifications", "type": "main", "index": 1 }],
+        [{ "node": "Log Sales WhatsApp Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Log Sales WhatsApp Error": {
+      "main": [[{ "node": "Merge Notifications", "type": "main", "index": 1 }]]
+    },
+    "Prepare Customer Email": {
+      "main": [[{ "node": "Send Customer Email", "type": "main", "index": 0 }]]
+    },
+    "Send Customer Email": {
+      "main": [
+        [{ "node": "Merge Notifications", "type": "main", "index": 2 }],
+        [{ "node": "Log Customer Email Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Log Customer Email Error": {
+      "main": [[{ "node": "Merge Notifications", "type": "main", "index": 2 }]]
+    },
+    "Merge Notifications": {
+      "main": [[{ "node": "Return Success", "type": "main", "index": 0 }]]
+    },
+    "Format Validation Error": {
+      "main": [[{ "node": "Return Error", "type": "main", "index": 0 }]]
+    },
+    "Log Save Error": {
+      "main": [[{ "node": "Return Error", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "real-estate-ai-sales-automation-v3"
+}

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Book Your Free Site Visit | Vapi Property Advisory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#100e0b; --ink-2:#1a1712; --panel:#16130f;
+    --gold:#c9a24b; --gold-soft:#d9b871; --gold-dim:#8f7434;
+    --cream:#f4efe6; --muted:#a49a86; --line:#2c2720; --field:#1f1b15;
+    --ok:#5fae82;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Inter',system-ui,sans-serif; color:var(--cream);
+    background:var(--ink); min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:32px 20px;
+  }
+  .shell{
+    width:100%; max-width:1080px; display:grid; grid-template-columns:1.05fr 1fr;
+    background:var(--ink-2); border:1px solid var(--line); border-radius:20px;
+    overflow:hidden; box-shadow:0 40px 120px rgba(0,0,0,.55);
+  }
+
+  /* ---- Left / brand panel ---- */
+  .aside{
+    position:relative; padding:52px 46px;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(201,162,75,.14), transparent 55%),
+      linear-gradient(160deg,#16130f 0%,#100e0b 100%);
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .mark{
+    width:40px; height:40px; border-radius:9px; flex:none;
+    border:1px solid var(--gold-dim); color:var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display',serif; font-size:20px; font-weight:700;
+  }
+  .brand b{font-weight:500; letter-spacing:.14em; font-size:13px; text-transform:uppercase;}
+  .brand span{display:block; font-size:11px; color:var(--muted); letter-spacing:.18em;}
+
+  .aside-hero{margin:44px 0;}
+  .eyebrow{
+    font-size:11.5px; letter-spacing:.32em; color:var(--gold);
+    text-transform:uppercase; margin-bottom:20px;
+  }
+  .aside-hero h1{
+    font-family:'Playfair Display',serif; font-weight:600;
+    font-size:clamp(34px,4vw,50px); line-height:1.08; letter-spacing:-.01em;
+  }
+  .aside-hero h1 em{color:var(--gold-soft); font-style:italic;}
+  .aside-hero p{margin-top:20px; color:#c8bda9; font-size:15.5px; line-height:1.7; max-width:38ch; font-weight:300;}
+
+  .perks{list-style:none; display:grid; gap:16px;}
+  .perks li{display:flex; align-items:center; gap:14px; font-size:14.5px; color:#e7dfd0;}
+  .perks .tick{
+    width:26px; height:26px; border-radius:50%; flex:none;
+    background:rgba(201,162,75,.12); border:1px solid var(--gold-dim);
+    color:var(--gold); display:flex; align-items:center; justify-content:center; font-size:13px;
+  }
+  .rule{height:1px; background:linear-gradient(90deg,var(--gold-dim),transparent); margin:30px 0 22px; opacity:.6;}
+
+  /* ---- Right / form ---- */
+  .form-wrap{padding:48px 46px;}
+  .form-wrap h2{font-family:'Playfair Display',serif; font-weight:600; font-size:26px; letter-spacing:-.01em;}
+  .form-wrap .sub{color:var(--muted); font-size:14px; margin:8px 0 30px;}
+
+  form{display:grid; gap:18px;}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .field label{display:block; font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+  .field input, .field select{
+    width:100%; height:50px; padding:0 15px; color:var(--cream);
+    background:var(--field); border:1px solid var(--line); border-radius:11px;
+    font-family:inherit; font-size:15px; transition:border-color .18s, box-shadow .18s, background .18s;
+    appearance:none;
+  }
+  .field select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c9a24b' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat; background-position:right 15px center;
+    color:var(--cream);
+  }
+  .field select:invalid{color:#7d7460;}
+  .field option{color:#111; background:#f4efe6;}
+  .field input::placeholder{color:#6f6857;}
+  .field input:focus, .field select:focus{
+    outline:none; border-color:var(--gold); background:#221d16;
+    box-shadow:0 0 0 3px rgba(201,162,75,.16);
+  }
+
+  .cta{
+    margin-top:6px; height:54px; border:none; border-radius:12px; cursor:pointer;
+    font-family:inherit; font-size:15.5px; font-weight:600; letter-spacing:.02em; color:#17130c;
+    background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+    transition:transform .12s, box-shadow .2s; box-shadow:0 12px 30px rgba(201,162,75,.28);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .cta:hover{transform:translateY(-1px); box-shadow:0 16px 40px rgba(201,162,75,.38);}
+  .cta:active{transform:translateY(0);}
+  .cta[disabled]{opacity:.7; cursor:wait;}
+
+  .fineprint{margin-top:14px; font-size:12px; color:#7d7460; text-align:center;}
+  .fineprint b{color:var(--gold-dim); font-weight:500;}
+
+  .form-section{padding:6px 0 8px; border-top:1px solid rgba(201,162,75,.14); margin-top:8px;}
+  .form-section:first-of-type{margin-top:0; border-top:none; padding-top:0;}
+  .form-section h3{
+    font-family:'Playfair Display',serif; font-size:16px; margin-bottom:14px; color:var(--cream);
+    letter-spacing:.01em;
+  }
+  .field{position:relative; margin-bottom:10px;}
+  .field .field-error{
+    min-height:16px; margin-top:7px; font-size:12px; color:#f4a7a7;
+    letter-spacing:.01em;
+  }
+  .field.has-error input,
+  .field.has-error select,
+  .field.has-error textarea{
+    border-color:#f4a7a7; box-shadow:0 0 0 3px rgba(244,167,167,.14);
+  }
+  .field.has-success input,
+  .field.has-success select,
+  .field.has-success textarea{
+    border-color:#7ec98b; box-shadow:0 0 0 3px rgba(126,201,139,.12);
+  }
+  .field textarea{
+    width:100%; min-height:116px; padding:14px 15px; color:var(--cream);
+    background:var(--field); border:1px solid var(--line); border-radius:11px;
+    font-family:inherit; font-size:15px; resize:vertical; transition:border-color .18s, box-shadow .18s, background .18s;
+  }
+  .field textarea:focus{outline:none; border-color:var(--gold); background:#221d16; box-shadow:0 0 0 3px rgba(201,162,75,.16);}
+  .trust-row{display:flex; flex-wrap:wrap; gap:8px 12px; justify-content:center; margin-top:14px; font-size:12px; color:#8b8171;}
+  .trust-row span{display:inline-flex; align-items:center; gap:6px;}
+  .cta.is-loading{opacity:.95; cursor:wait;}
+  .btn-spinner{
+    width:16px; height:16px; border:2px solid rgba(23,19,12,.22); border-top-color:#17130c;
+    border-radius:50%; display:inline-block; animation:spin .8s linear infinite; margin-right:8px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---- Success ---- */
+  .success{display:none; text-align:center; padding:22px 6px;}
+  .success.show{display:block; animation:rise .4s ease;}
+  @keyframes rise{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);}}
+  .success .seal{
+    width:74px; height:74px; margin:0 auto 22px; border-radius:50%;
+    border:1px solid var(--gold-dim); background:rgba(201,162,75,.1);
+    color:var(--gold); display:flex; align-items:center; justify-content:center; font-size:34px;
+  }
+  .success h2{font-family:'Playfair Display',serif; font-size:27px; margin-bottom:12px;}
+  .success p{color:#c8bda9; font-size:15px; line-height:1.7; max-width:36ch; margin:0 auto;}
+  .success .success-card{margin-top:18px; padding:18px; border:1px solid rgba(201,162,75,.18); border-radius:14px; background:rgba(22,19,15,.75); text-align:left;}
+  .success .success-card h3{font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:10px;}
+  .success .success-card ul{list-style:none; display:grid; gap:8px; color:#e7dfd0; font-size:14px;}
+  .success .success-card li{display:flex; align-items:flex-start; gap:8px;}
+  .success .success-card li::before{content:'•'; color:var(--gold); margin-top:1px;}
+  .success .again{
+    margin-top:22px; background:none; border:1px solid var(--line); color:var(--muted);
+    padding:12px 22px; border-radius:10px; font-family:inherit; font-size:13px; cursor:pointer; letter-spacing:.04em;
+  }
+  .success .again:hover{border-color:var(--gold-dim); color:var(--gold);}
+
+  @media (max-width:840px){
+    .shell{grid-template-columns:1fr; max-width:520px;}
+    .aside{padding:40px 34px;}
+    .aside-hero{margin:34px 0;}
+    .form-wrap{padding:38px 34px;}
+    .row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <!-- Brand / value panel -->
+    <aside class="aside">
+      <div class="brand">
+        <div class="mark">K</div>
+        <div><b>Vapi Property Advisory</b><span>HELPING BUYERS FIND THE RIGHT PROPERTY IN VAPI</span></div>
+      </div>
+
+      <div class="aside-hero">
+        <div class="eyebrow">Free Property Consultation</div>
+        <h1>Book Your Free <em>Site Visit</em></h1>
+        <p>Discover premium residential and commercial properties across Vapi with guidance from our local property experts.</p>
+      </div>
+
+      <div>
+        <ul class="perks">
+          <li><span class="tick">&#10003;</span> Instant WhatsApp confirmation</li>
+          <li><span class="tick">&#10003;</span> Local Vapi property expert</li>
+          <li><span class="tick">&#10003;</span> Free site visit assistance</li>
+        </ul>
+        <div class="rule"></div>
+        <p style="font-size:12.5px; color:#8b8171; letter-spacing:.04em;">Trusted by buyers looking for residential and commercial properties across Vapi.</p>
+      </div>
+    </aside>
+
+    <!-- Form -->
+    <section class="form-wrap">
+      <div id="formView">
+        <h2>Reserve your visit</h2>
+        <p class="sub">Share a few details and our local consultant will reach out within minutes.</p>
+
+        <form id="leadForm" novalidate>
+          <section class="form-section">
+            <h3>Personal Information</h3>
+            <div class="field">
+              <label for="name">Full Name</label>
+              <input id="name" name="name" type="text" placeholder="e.g. Aarav Sharma" required />
+              <div class="field-error" aria-live="polite"></div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="phone">Phone Number</label>
+                <input id="phone" name="mobile" type="tel" placeholder="+91 98765 43210" required />
+                <div class="field-error" aria-live="polite"></div>
+              </div>
+              <div class="field">
+                <label for="email">Email Address</label>
+                <input id="email" name="email" type="email" placeholder="name@email.com" required />
+                <div class="field-error" aria-live="polite"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Property Requirements</h3>
+            <div class="row">
+              <div class="field">
+                <label for="budget">Budget</label>
+                <select id="budget" name="budget" required>
+                  <option value="" disabled selected>Select</option>
+                  <option>Under ₹25 Lakhs</option>
+                  <option>₹25L–₹50L</option>
+                  <option>₹50L–₹1Cr</option>
+                  <option>₹1Cr–₹2Cr</option>
+                  <option>Above ₹2Cr</option>
+                </select>
+                <div class="field-error" aria-live="polite"></div>
+              </div>
+              <div class="field">
+                <label for="propertyType">Property Type</label>
+                <select id="propertyType" name="property" required>
+                  <option value="" disabled selected>Select</option>
+                  <option>Apartment</option>
+                  <option>Villa</option>
+                  <option>Office Space</option>
+                  <option>Commercial Shop</option>
+                  <option>Warehouse</option>
+                  <option>Industrial Unit</option>
+                </select>
+                <div class="field-error" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="location">Preferred Location</label>
+              <select id="location" name="location" required>
+                <option value="" disabled selected>Select</option>
+                <option>Chala</option>
+                <option>Gunjan</option>
+                <option>Balitha</option>
+                <option>GIDC Vapi</option>
+                <option>Chanod</option>
+                <option>Salvav</option>
+                <option>Koparli Road</option>
+                <option>Dungra</option>
+                <option>Daman Road</option>
+                <option>Other</option>
+              </select>
+              <div class="field-error" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Buying Intent</h3>
+            <div class="row">
+              <div class="field">
+                <label for="purpose">Purpose</label>
+                <select id="purpose" name="purpose" required>
+                  <option value="" disabled selected>Select</option>
+                  <option>Buy for Self</option>
+                  <option>Investment</option>
+                  <option>Business Expansion</option>
+                  <option>Rent</option>
+                </select>
+                <div class="field-error" aria-live="polite"></div>
+              </div>
+              <div class="field">
+                <label for="timeline">Buying Timeline</label>
+                <select id="timeline" name="timeline" required>
+                  <option value="" disabled selected>Select</option>
+                  <option>Immediately</option>
+                  <option>Within 30 Days</option>
+                  <option>Within 3 Months</option>
+                  <option>Within 6 Months</option>
+                  <option>Just Exploring</option>
+                </select>
+                <div class="field-error" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="loan">Home Loan Required</label>
+              <select id="loan" name="loan" required>
+                <option value="" disabled selected>Select</option>
+                <option>No</option>
+                <option>Yes</option>
+                <option>Need Assistance</option>
+              </select>
+              <div class="field-error" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Additional Requirements</h3>
+            <div class="field">
+              <label for="notes">Tell us about your requirements</label>
+              <textarea id="notes" name="notes" placeholder="Need parking, ready possession, near GIDC, ground floor office..."></textarea>
+              <div class="field-error" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <button class="cta" type="submit" id="submitBtn">Reserve My Free Site Visit &rarr;</button>
+          <div id="formError" class="field-error" style="text-align:center;" role="alert"></div>
+          <div class="trust-row">
+            <span>✓ Response within 15 minutes</span>
+            <span>✓ Free Property Consultation</span>
+            <span>✓ No Spam Ever</span>
+          </div>
+          <p class="fineprint">By continuing you agree to be contacted by <b>Vapi Property Advisory</b>. No spam, ever.</p>
+        </form>
+      </div>
+
+      <!-- Success state -->
+      <div class="success" id="successView">
+        <div class="seal">&#10003;</div>
+        <h2>Request Submitted Successfully</h2>
+        <p>Thank you, <span id="successName">there</span>. Our local Vapi property consultant has received your enquiry.</p>
+        <div class="success-card">
+          <h3>Reference ID</h3>
+          <ul>
+            <li id="referenceId">VAPI-00000</li>
+            <li>Consultant assigned</li>
+            <li>WhatsApp confirmation sent</li>
+            <li>Email sent</li>
+            <li>Site visit scheduling begins</li>
+          </ul>
+        </div>
+        <p style="margin-top:16px;">Expected response time: <b>Within 15 Minutes</b></p>
+        <button class="again" id="againBtn">Back to Home</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const form = document.getElementById("leadForm");
+  const btn = document.getElementById("submitBtn");
+  const formView = document.getElementById("formView");
+  const successView = document.getElementById("successView");
+  const referenceNode = document.getElementById("referenceId");
+  const successNameNode = document.getElementById("successName");
+  const formErrorNode = document.getElementById("formError");
+
+  const WEBHOOK_URL = "http://localhost:5678/webhook/real-estate-lead-intake";
+
+  function setFieldState(field, isValid, message) {
+    const input = field.querySelector("input, select, textarea");
+    const error = field.querySelector(".field-error");
+
+    if (!input || !error) return;
+
+    if (isValid) {
+      field.classList.remove("has-error");
+      field.classList.add("has-success");
+      error.textContent = "";
+      input.setAttribute("aria-invalid", "false");
+    } else {
+      field.classList.remove("has-success");
+      field.classList.add("has-error");
+      error.textContent = message;
+      input.setAttribute("aria-invalid", "true");
+    }
+  }
+
+  function validateName(value) {
+    const trimmed = value.trim();
+    if (!trimmed) return { valid: false, message: "Please enter your full name." };
+    if (trimmed.length < 3) return { valid: false, message: "Please enter at least 3 characters." };
+    return { valid: true, message: "" };
+  }
+
+  function validatePhone(value) {
+    const trimmed = value.trim();
+    const phoneRegex = /^[6-9]\d{9}$/;
+    if (!trimmed) return { valid: false, message: "Please enter your phone number." };
+    if (!phoneRegex.test(trimmed)) return { valid: false, message: "Please enter a valid Indian mobile number." };
+    return { valid: true, message: "" };
+  }
+
+  function validateEmail(value) {
+    const trimmed = value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!trimmed) return { valid: false, message: "Please enter your email address." };
+    if (!emailRegex.test(trimmed)) return { valid: false, message: "Please enter a valid email address." };
+    return { valid: true, message: "" };
+  }
+
+  function validateRequired(value, message) {
+    const trimmed = value.trim();
+    if (!trimmed) return { valid: false, message };
+    return { valid: true, message: "" };
+  }
+
+  function validateForm() {
+    const fields = [
+      { field: form.querySelector('[name="name"]').closest(".field"), result: validateName(form.name.value) },
+      { field: form.querySelector('[name="mobile"]').closest(".field"), result: validatePhone(form.mobile.value) },
+      { field: form.querySelector('[name="email"]').closest(".field"), result: validateEmail(form.email.value) },
+      { field: form.querySelector('[name="budget"]').closest(".field"), result: validateRequired(form.budget.value, "Please select your budget.") },
+      { field: form.querySelector('[name="property"]').closest(".field"), result: validateRequired(form.property.value, "Please select a property type.") },
+      { field: form.querySelector('[name="location"]').closest(".field"), result: validateRequired(form.location.value, "Please select a preferred location.") },
+      { field: form.querySelector('[name="purpose"]').closest(".field"), result: validateRequired(form.purpose.value, "Please select your purpose.") },
+      { field: form.querySelector('[name="timeline"]').closest(".field"), result: validateRequired(form.timeline.value, "Please select a timeline.") },
+      { field: form.querySelector('[name="loan"]').closest(".field"), result: validateRequired(form.loan.value, "Please choose your loan preference.") }
+    ];
+
+    fields.forEach(({ field, result }) => setFieldState(field, result.valid, result.message));
+
+    const firstInvalidField = fields.find(({ result }) => !result.valid);
+    if (firstInvalidField) {
+      const input = firstInvalidField.field.querySelector("input, select, textarea");
+      input?.focus();
+    }
+
+    return fields.every(({ result }) => result.valid);
+  }
+
+  function setLoadingState(isLoading) {
+    btn.disabled = isLoading;
+    btn.classList.toggle("is-loading", isLoading);
+
+    if (isLoading) {
+      btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span><span>Submitting Your Request...</span>';
+    } else {
+      btn.innerHTML = "Reserve My Free Site Visit &rarr;";
+    }
+  }
+
+  function resetFormUI() {
+    form.reset();
+    form.querySelectorAll(".field").forEach((field) => {
+      field.classList.remove("has-error", "has-success");
+      const error = field.querySelector(".field-error");
+      if (error) error.textContent = "";
+    });
+  }
+
+  function showSuccessScreen(leadId) {
+    const customerName = form.name.value.trim() || "there";
+    successNameNode.textContent = customerName;
+    referenceNode.textContent = leadId || `VAPI-${Math.floor(10000 + Math.random() * 90000)}`;
+    formView.style.display = "none";
+    successView.classList.add("show");
+  }
+
+  function hideSuccessScreen() {
+    successView.classList.remove("show");
+    formView.style.display = "block";
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!validateForm()) return;
+
+    formErrorNode.textContent = "";
+    setLoadingState(true);
+
+    const formData = {
+      name: form.name.value.trim(),
+      mobile: form.mobile.value.trim(),
+      email: form.email.value.trim(),
+      budget: form.budget.value,
+      property: form.property.value,
+      location: form.location.value.trim(),
+      purpose: form.purpose.value,
+      timeline: form.timeline.value,
+      loan: form.loan.value,
+      notes: form.notes.value.trim(),
+      leadSource: "website_luxury_landing"
+    };
+
+    try {
+      const response = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData)
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || result.success === false) {
+        throw new Error(result.error || result.message || "Submission failed. Please try again.");
+      }
+
+      setLoadingState(false);
+      showSuccessScreen(result.leadId);
+    } catch (error) {
+      setLoadingState(false);
+      formErrorNode.textContent = "Something went wrong while submitting your request. Please try again in a moment.";
+      console.error("Lead submission failed:", error);
+    }
+  });
+
+  form.addEventListener("input", (event) => {
+    const field = event.target.closest(".field");
+    if (!field) return;
+
+    const name = event.target.name;
+    let result = null;
+
+    if (name === "name") result = validateName(event.target.value);
+    if (name === "mobile") result = validatePhone(event.target.value);
+    if (name === "email") result = validateEmail(event.target.value);
+    if (name === "budget") result = validateRequired(event.target.value, "Please select your budget.");
+    if (name === "property") result = validateRequired(event.target.value, "Please select a property type.");
+    if (name === "location") result = validateRequired(event.target.value, "Please select a preferred location.");
+    if (name === "purpose") result = validateRequired(event.target.value, "Please select your purpose.");
+    if (name === "timeline") result = validateRequired(event.target.value, "Please select a timeline.");
+    if (name === "loan") result = validateRequired(event.target.value, "Please choose your loan preference.");
+
+    if (result) setFieldState(field, result.valid, result.message);
+  });
+
+  form.addEventListener("change", (event) => {
+    const field = event.target.closest(".field");
+    if (!field) return;
+
+    const name = event.target.name;
+    let result = null;
+
+    if (name === "budget") result = validateRequired(event.target.value, "Please select your budget.");
+    if (name === "property") result = validateRequired(event.target.value, "Please select a property type.");
+    if (name === "location") result = validateRequired(event.target.value, "Please select a preferred location.");
+    if (name === "purpose") result = validateRequired(event.target.value, "Please select your purpose.");
+    if (name === "timeline") result = validateRequired(event.target.value, "Please select a timeline.");
+    if (name === "loan") result = validateRequired(event.target.value, "Please choose your loan preference.");
+
+    if (result) setFieldState(field, result.valid, result.message);
+  });
+
+  document.getElementById("againBtn").addEventListener("click", () => {
+    resetFormUI();
+    hideSuccessScreen();
+    btn.disabled = false;
+    btn.innerHTML = "Reserve My Free Site Visit &rarr;";
+  });
+</script>
+</body>
+</html>
