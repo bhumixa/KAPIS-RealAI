@@ -23,17 +23,17 @@
       "parameters": {
         "assignments": {
           "assignments": [
-            { "id": "lead-name", "name": "name", "value": "={{$json.name || ''}}", "type": "string" },
-            { "id": "lead-phone", "name": "phone", "value": "={{$json.phone || $json.mobile || ''}}", "type": "string" },
-            { "id": "lead-email", "name": "email", "value": "={{$json.email || ''}}", "type": "string" },
-            { "id": "lead-budget", "name": "budget", "value": "={{$json.budget || ''}}", "type": "string" },
-            { "id": "lead-property-type", "name": "propertyType", "value": "={{$json.propertyType || $json.property || ''}}", "type": "string" },
-            { "id": "lead-location", "name": "location", "value": "={{$json.location || ''}}", "type": "string" },
-            { "id": "lead-purpose", "name": "purpose", "value": "={{$json.purpose || ''}}", "type": "string" },
-            { "id": "lead-timeline", "name": "timeline", "value": "={{$json.timeline || ''}}", "type": "string" },
-            { "id": "lead-loan", "name": "loanRequired", "value": "={{$json.loanRequired || $json.loan || ''}}", "type": "string" },
-            { "id": "lead-requirements", "name": "requirements", "value": "={{$json.requirements || $json.additionalRequirements || $json.notes || ''}}", "type": "string" },
-            { "id": "lead-source", "name": "leadSource", "value": "={{$json.leadSource || 'Website'}}", "type": "string" }
+            { "id": "lead-name", "name": "name", "value": "={{$json.body?.name || $json.name || ''}}", "type": "string" },
+            { "id": "lead-phone", "name": "phone", "value": "={{$json.body?.phone || $json.body?.mobile || $json.phone || $json.mobile || ''}}", "type": "string" },
+            { "id": "lead-email", "name": "email", "value": "={{$json.body?.email || $json.email || ''}}", "type": "string" },
+            { "id": "lead-budget", "name": "budget", "value": "={{$json.body?.budget || $json.budget || ''}}", "type": "string" },
+            { "id": "lead-property-type", "name": "propertyType", "value": "={{$json.body?.propertyType || $json.body?.property || $json.propertyType || $json.property || ''}}", "type": "string" },
+            { "id": "lead-location", "name": "location", "value": "={{$json.body?.location || $json.location || ''}}", "type": "string" },
+            { "id": "lead-purpose", "name": "purpose", "value": "={{$json.body?.purpose || $json.purpose || ''}}", "type": "string" },
+            { "id": "lead-timeline", "name": "timeline", "value": "={{$json.body?.timeline || $json.timeline || ''}}", "type": "string" },
+            { "id": "lead-loan", "name": "loanRequired", "value": "={{$json.body?.loanRequired || $json.body?.loan || $json.loanRequired || $json.loan || ''}}", "type": "string" },
+            { "id": "lead-requirements", "name": "requirements", "value": "={{$json.body?.requirements || $json.body?.additionalRequirements || $json.body?.notes || $json.requirements || $json.additionalRequirements || $json.notes || ''}}", "type": "string" },
+            { "id": "lead-source", "name": "leadSource", "value": "={{$json.body?.leadSource || $json.leadSource || 'Website'}}", "type": "string" }
           ]
         }
       },
@@ -119,7 +119,7 @@
             {
               "id": "customer-whatsapp-payload",
               "name": "customerWhatsAppPayload",
-              "value": "={{ { messaging_product: 'whatsapp', to: $json.phone, type: 'template', template: { name: 'lead_confirmation', language: { code: 'en_US' }, components: [{ type: 'body', parameters: [{ type: 'text', text: $json.name }, { type: 'text', text: $json.leadId }] }] } } }}",
+              "value": "={{ { messaging_product: 'whatsapp', to: $('Generate Lead ID').item.json.phone, type: 'template', template: { name: 'lead_confirmation', language: { code: 'en_US' }, components: [{ type: 'body', parameters: [{ type: 'text', text: $('Generate Lead ID').item.json.name }, { type: 'text', text: $('Generate Lead ID').item.json.leadId }] }] } } }}",
               "type": "object"
             }
           ]
@@ -195,7 +195,7 @@
             {
               "id": "sales-whatsapp-payload",
               "name": "salesWhatsAppPayload",
-              "value": "={{ { messaging_product: 'whatsapp', to: 'YOUR_SALES_PHONE_NUMBER', type: 'template', template: { name: 'new_lead_notification', language: { code: 'en_US' }, components: [{ type: 'body', parameters: [{ type: 'text', text: $json.leadId }, { type: 'text', text: $json.name }, { type: 'text', text: $json.phone }, { type: 'text', text: $json.budget }, { type: 'text', text: $json.propertyType }, { type: 'text', text: $json.location }, { type: 'text', text: $json.timeline }] }] } } }}",
+              "value": "={{ { messaging_product: 'whatsapp', to: 'YOUR_SALES_PHONE_NUMBER', type: 'template', template: { name: 'new_lead_notification', language: { code: 'en_US' }, components: [{ type: 'body', parameters: [{ type: 'text', text: $('Generate Lead ID').item.json.leadId }, { type: 'text', text: $('Generate Lead ID').item.json.name }, { type: 'text', text: $('Generate Lead ID').item.json.phone }, { type: 'text', text: $('Generate Lead ID').item.json.budget }, { type: 'text', text: $('Generate Lead ID').item.json.propertyType }, { type: 'text', text: $('Generate Lead ID').item.json.location }, { type: 'text', text: $('Generate Lead ID').item.json.timeline }] }] } } }}",
               "type": "object"
             }
           ]
@@ -268,11 +268,12 @@
       "parameters": {
         "assignments": {
           "assignments": [
+            { "id": "customer-email-to", "name": "email", "value": "={{$('Generate Lead ID').item.json.email}}", "type": "string" },
             { "id": "customer-email-subject", "name": "emailSubject", "value": "Thank you for contacting Vapi Property Advisory", "type": "string" },
             {
               "id": "customer-email-html",
               "name": "emailHtml",
-              "value": "={{ '<!DOCTYPE html><html><body style=\"font-family: Arial, sans-serif; background:#f7f3e8; color:#1c1915; padding:24px;\"><div style=\"max-width:640px; margin:0 auto; background:#ffffff; border:1px solid #e4d8b3; border-radius:12px; overflow:hidden;\"><div style=\"background:#17130c; color:#f4efe6; padding:24px 28px;\"><h2 style=\"margin:0; font-size:24px;\">Thank you for contacting Vapi Property Advisory</h2></div><div style=\"padding:28px;\"><p>Hello ' + ($json.name || 'there') + ',</p><p>Thank you for contacting Vapi Property Advisory. Your lead reference is <strong>' + $json.leadId + '</strong>.</p><p>Our consultant will reach out shortly to help with your property requirement.</p><ul><li><a href=\"YOUR_COMPANY_PROFILE_URL\">Company Profile</a></li><li><a href=\"YOUR_PROJECT_BROCHURE_URL\">Project Brochure</a></li><li><a href=\"YOUR_PRICE_LIST_URL\">Price List</a></li><li><a href=\"YOUR_GOOGLE_MAPS_LINK\">Office Location</a></li></ul><p><a href=\"YOUR_BOOK_SITE_VISIT_URL\" style=\"display:inline-block; background:#c9a24b; color:#17130c; text-decoration:none; padding:12px 18px; border-radius:8px;\">Book Site Visit</a></p><p>Contact: YOUR_CONTACT_NUMBER</p><p>Best regards,<br/>Vapi Property Advisory</p></div></div></body></html>' }}",
+              "value": "={{ '<!DOCTYPE html><html><body style=\"font-family: Arial, sans-serif; background:#f7f3e8; color:#1c1915; padding:24px;\"><div style=\"max-width:640px; margin:0 auto; background:#ffffff; border:1px solid #e4d8b3; border-radius:12px; overflow:hidden;\"><div style=\"background:#17130c; color:#f4efe6; padding:24px 28px;\"><h2 style=\"margin:0; font-size:24px;\">Thank you for contacting Vapi Property Advisory</h2></div><div style=\"padding:28px;\"><p>Hello ' + ($('Generate Lead ID').item.json.name || 'there') + ',</p><p>Thank you for contacting Vapi Property Advisory. Your lead reference is <strong>' + $('Generate Lead ID').item.json.leadId + '</strong>.</p><p>Our consultant will reach out shortly to help with your property requirement.</p><ul><li><a href=\"YOUR_COMPANY_PROFILE_URL\">Company Profile</a></li><li><a href=\"YOUR_PROJECT_BROCHURE_URL\">Project Brochure</a></li><li><a href=\"YOUR_PRICE_LIST_URL\">Price List</a></li><li><a href=\"YOUR_GOOGLE_MAPS_LINK\">Office Location</a></li></ul><p><a href=\"YOUR_BOOK_SITE_VISIT_URL\" style=\"display:inline-block; background:#c9a24b; color:#17130c; text-decoration:none; padding:12px 18px; border-radius:8px;\">Book Site Visit</a></p><p>Contact: YOUR_CONTACT_NUMBER</p><p>Best regards,<br/>Vapi Property Advisory</p></div></div></body></html>' }}",
               "type": "string"
             }
           ]

@@ -368,7 +368,7 @@
   const successNameNode = document.getElementById("successName");
   const formErrorNode = document.getElementById("formError");
 
-  const WEBHOOK_URL = "http://localhost:5678/webhook/real-estate-lead-intake";
+  const WEBHOOK_URL = "https://n8n.srv1413311.hstgr.cloud/webhook/real-estate-lead-intake";
 
   function setFieldState(field, isValid, message) {
     const input = field.querySelector("input, select, textarea");
@@ -462,9 +462,8 @@
     });
   }
 
-  function showSuccessScreen(leadId) {
-    const customerName = form.name.value.trim() || "there";
-    successNameNode.textContent = customerName;
+  function showSuccessScreen(name, leadId) {
+    successNameNode.textContent = name || "there";
     referenceNode.textContent = leadId || `VAPI-${Math.floor(10000 + Math.random() * 90000)}`;
     formView.style.display = "none";
     successView.classList.add("show");
@@ -475,6 +474,35 @@
     formView.style.display = "block";
   }
 
+  async function submitLead(payload) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const response = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+
+      let result;
+      try {
+        result = await response.json();
+      } catch (parseError) {
+        throw new Error("Invalid response from server.");
+      }
+
+      if (!response.ok || !result || result.success !== true) {
+        throw new Error((result && (result.error || result.message)) || "Submission failed.");
+      }
+
+      return result;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -483,38 +511,28 @@
     formErrorNode.textContent = "";
     setLoadingState(true);
 
-    const formData = {
-      name: form.name.value.trim(),
-      mobile: form.mobile.value.trim(),
+    const customerName = form.name.value.trim();
+    const payload = {
+      name: customerName,
+      phone: form.mobile.value.trim(),
       email: form.email.value.trim(),
       budget: form.budget.value,
-      property: form.property.value,
+      propertyType: form.property.value,
       location: form.location.value.trim(),
       purpose: form.purpose.value,
       timeline: form.timeline.value,
       loan: form.loan.value,
-      notes: form.notes.value.trim(),
-      leadSource: "website_luxury_landing"
+      requirements: form.notes.value.trim()
     };
 
     try {
-      const response = await fetch(WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData)
-      });
-
-      const result = await response.json().catch(() => ({}));
-
-      if (!response.ok || result.success === false) {
-        throw new Error(result.error || result.message || "Submission failed. Please try again.");
-      }
-
+      const result = await submitLead(payload);
+      resetFormUI();
       setLoadingState(false);
-      showSuccessScreen(result.leadId);
+      showSuccessScreen(customerName, result.leadId);
     } catch (error) {
       setLoadingState(false);
-      formErrorNode.textContent = "Something went wrong while submitting your request. Please try again in a moment.";
+      formErrorNode.textContent = "We're sorry. Something went wrong while submitting your request. Please try again or call us directly.";
       console.error("Lead submission failed:", error);
     }
   });
